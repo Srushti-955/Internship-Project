@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="page-wrap">
+
+<div class="navbar">
+    <h3>{{ name }}</h3>
+    <button class="menu-button" onclick="toggleMenu()">☰</button>
+</div>
+
+<div id="menuBox" class="dropdown">
+    <a href="/test">Test 1</a>
+    <a href="#">Test 2</a>
+    <a href="#">Test 3</a>
+    <a href="#">Test 4</a>
+    <a href="#">Test 5</a>
+</div>
+
+<div class="panel">
+    <h2 class="panel-title">Welcome to the Aptitude Dashboard</h2>
+    <p>Select a test from the menu to begin your assessment and review your analytics.</p>
+</div>
+</div>
+
+<script>
+function toggleMenu(){
+    let m = document.getElementById("menuBox");
+    m.style.display = (m.style.display=="block") ? "none" : "block";
+}
+</script>
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Result</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="page-wrap">
+<div class="panel narrow">
+<h1 class="panel-title">Test Result</h1>
+<p class="metric"><b>Total Questions:</b> {{ total }}</p>
+<p class="metric"><b>Total Score:</b> {{ score }}</p>
+</div>
+
+<div class="panel narrow">
+<h3>Section Wise Marks</h3>
+
+{% for sec, val in section_perf.items() %}
+<p class="metric">Section {{ sec }} -> {{ val.correct }}/{{ val.total }}</p>
+{% endfor %}
+
+</div>
+</div>
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
+</body>
+</html>

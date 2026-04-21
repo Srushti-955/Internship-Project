@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register – Aptitude Intelligence System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --primary: #00d4ff; --accent: #7b2fff; --bg-deep: #020818; --card-bg: rgba(5,20,50,0.75); --text: #e0f0ff; --muted: #6a8aaa; }
+        body { min-height:100vh; background:var(--bg-deep); display:flex; align-items:center; justify-content:center; font-family:'Exo 2',sans-serif; overflow:hidden; position:relative; }
+        #bg-canvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; }
+        body::after { content:''; position:fixed; inset:0; background:radial-gradient(ellipse at center,transparent 30%,rgba(2,8,24,0.6) 100%); z-index:1; pointer-events:none; }
+        .center-box { position:relative; z-index:10; width:100%; display:flex; justify-content:center; padding:20px; }
+        .form-card { background:var(--card-bg); backdrop-filter:blur(20px) saturate(1.4); border:1px solid rgba(0,212,255,0.18); border-radius:20px; padding:48px 40px 40px; width:100%; max-width:420px; box-shadow:0 0 0 1px rgba(0,212,255,0.08),0 8px 32px rgba(0,0,0,0.5),0 0 60px rgba(0,170,255,0.08),inset 0 1px 0 rgba(255,255,255,0.07); animation:cardIn 0.8s cubic-bezier(0.22,1,0.36,1) both; position:relative; }
+        @keyframes cardIn { from{opacity:0;transform:translateY(30px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+        .form-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--primary),transparent); border-radius:20px 20px 0 0; animation:scanPulse 3s ease-in-out infinite; }
+        @keyframes scanPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+        .brand { text-align:center; margin-bottom:28px; }
+        .brand-name { font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--primary); opacity:0.8; margin-bottom:6px; }
+        .form-card h2 { font-family:'Orbitron',sans-serif; font-size:22px; font-weight:900; color:var(--text); letter-spacing:1px; text-align:center; }
+        .error { background:rgba(255,60,80,0.12); border:1px solid rgba(255,60,80,0.35); border-radius:8px; padding:10px 14px; color:#ff6b7a; font-size:13px; margin-bottom:20px; }
+        form { display:flex; flex-direction:column; gap:14px; margin-top:24px; }
+        input[type="text"], input[type="password"] { width:100%; padding:13px 16px; background:rgba(0,20,50,0.6); border:1px solid rgba(0,212,255,0.2); border-radius:10px; color:var(--text); font-family:'Exo 2',sans-serif; font-size:14px; outline:none; transition:border-color 0.25s,box-shadow 0.25s; }
+        input::placeholder { color:var(--muted); }
+        input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,212,255,0.12),0 0 12px rgba(0,212,255,0.1); }
+        .password-box { position:relative; }
+        .password-box input { padding-right:44px; }
+        .eye { position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:16px; opacity:0.5; transition:opacity 0.2s; user-select:none; }
+        .eye:hover { opacity:1; }
+        button[type="submit"] { width:100%; padding:13px; background:linear-gradient(135deg,#0077cc,var(--accent)); border:none; border-radius:10px; color:#fff; font-family:'Orbitron',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; cursor:pointer; position:relative; overflow:hidden; transition:transform 0.15s,box-shadow 0.3s; box-shadow:0 4px 20px rgba(0,119,204,0.35); margin-top:4px; }
+        button[type="submit"]:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(0,119,204,0.55),0 0 20px rgba(123,47,255,0.3); }
+        .form-card > p { text-align:center; margin-top:20px; font-size:13px; color:var(--muted); }
+        .form-card > p a { color:var(--primary); text-decoration:none; font-weight:500; }
+        .form-card > p a:hover { text-decoration:underline; }
+    </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="center-box">
+    <div class="form-card">
+        <div class="brand">
+            <div class="brand-name">Aptitude Intelligence System</div>
+            <h2>Create Account</h2>
+        </div>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <input type="text" name="roll_no" placeholder="Roll Number" required>
+            <input type="text" name="name" placeholder="Full Name" required>
+            <div class="password-box">
+                <input type="password" id="register_password" name="password" placeholder="Password" required>
+                <span onclick="togglePassword('register_password')" class="eye">👁️</span>
+            </div>
+            <button type="submit">REGISTER</button>
+        </form>
+
+        <p>Already have an account? <a href="/login">Login</a></p>
+    </div>
+</div>
+<script>
+function togglePassword(id) {
+    let pass = document.getElementById(id);
+    pass.type = pass.type === "password" ? "text" : "password";
+}
+</script>
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Test</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<canvas id="bg-canvas"></canvas>
+
+{% if mode == "home" %}
+<div class="page-wrap">
+<div class="panel">
+<h2 class="panel-title">Test 1</h2>
+<p><a class="btn" href="/start_test">Attempt Test</a></p>
+<p><a class="btn" href="/result">View Result</a></p>
+<p><a class="btn" href="/analysis">Analysis</a></p>
+</div>
+</div>
+{% endif %}
+
+
+{% if mode == "sections" %}
+<div class="page-wrap">
+<div class="section-grid">
+
+{% for s in sections %}
+<div class="card">
+<h3>{{ s.section_name }}</h3>
+
+{% if s.id in completed %}
+<p class="status-ok">Completed</p>
+{% else %}
+<a class="btn" href="/question/{{ s.id }}">Start</a>
+{% endif %}
+
+</div>
+{% endfor %}
+
+</div>
+</div>
+{% endif %}
+
+
+{% if mode == "question" %}
+<div class="question-box">
+
+<!-- TIMER -->
+<div id="timer">
+60
+</div>
+
+<h3>Q {{ index }}/{{ total }}</h3>
+<p>{{ q.question }}</p>
+
+<form method="POST">
+
+<input type="hidden" name="time_taken" id="time_taken">
+
+<label class="option"><input type="radio" name="ans" value="A" required> {{ q.optionA }}</label>
+<label class="option"><input type="radio" name="ans" value="B"> {{ q.optionB }}</label>
+<label class="option"><input type="radio" name="ans" value="C"> {{ q.optionC }}</label>
+<label class="option"><input type="radio" name="ans" value="D"> {{ q.optionD }}</label>
+
+<button type="submit" onclick="saveTime()">Next</button>
+
+</form>
+
+</div>
+
+<script>
+let time = 60;
+
+setInterval(()=>{
+    if(time > 0){
+        time--;
+        document.getElementById("timer").innerText = time;
+    }
+},1000);
+
+function saveTime(){
+    document.getElementById("time_taken").value = 60 - time;
+}
+</script>
+
+{% endif %}
+
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
+</body>
+</html>

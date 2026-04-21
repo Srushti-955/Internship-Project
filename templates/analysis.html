@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Analysis</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="page-wrap">
+
+<div class="panel">
+<h1 class="panel-title">Performance Analysis</h1>
+</div>
+
+<div class="chart-card">
+<canvas id="pieChart"></canvas>
+</div>
+
+<div class="chart-card">
+<canvas id="barChart"></canvas>
+</div>
+
+<div class="panel narrow">
+
+<h3>Insights</h3>
+
+{% if fast_wrong > fast_correct %}
+<p class="status-warn">You are guessing answers (fast but wrong).</p>
+{% endif %}
+
+{% if slow_correct > fast_correct %}
+<p class="status-ok">You are accurate but slow.</p>
+{% endif %}
+
+{% if fast_correct > slow_correct %}
+<p class="status-info">Good speed and accuracy.</p>
+{% endif %}
+
+</div>
+</div>
+
+<script>
+
+// DATA FROM BACKEND
+let fast_correct = {{ fast_correct | tojson }};
+let fast_wrong = {{ fast_wrong | tojson }};
+let slow_correct = {{ slow_correct | tojson }};
+let slow_wrong = {{ slow_wrong | tojson }};
+
+// PIE CHART (Correct vs Wrong)
+new Chart(document.getElementById("pieChart"), {
+    type: 'pie',
+    data: {
+        labels: ["Correct", "Wrong"],
+        datasets: [{
+            data: [
+                fast_correct + slow_correct,
+                fast_wrong + slow_wrong
+            ],
+            backgroundColor: ["green", "red"]
+        }]
+    }
+});
+
+// BAR CHART (Time vs Accuracy)
+new Chart(document.getElementById("barChart"), {
+    type: 'bar',
+    data: {
+        labels: ["Fast Correct", "Fast Wrong", "Slow Correct", "Slow Wrong"],
+        datasets: [{
+            label: "Performance",
+            data: [fast_correct, fast_wrong, slow_correct, slow_wrong],
+            backgroundColor: ["blue", "red", "green", "orange"]
+        }]
+    }
+});
+
+</script>
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
+
+</body>
+</html>

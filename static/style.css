@@ -1,0 +1,259 @@
+:root {
+    --text: #e9eeff;
+    --muted: #b8c3e0;
+    --surface: rgba(12, 20, 44, 0.78);
+    --surface-soft: rgba(255, 255, 255, 0.08);
+    --border: rgba(190, 213, 255, 0.2);
+    --accent-start: #2ad4ff;
+    --accent-end: #8b4dff;
+    --danger: #ff7979;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    font-family: "Exo 2", "Segoe UI", sans-serif;
+    color: var(--text);
+}
+
+body {
+    position: relative;
+    background: radial-gradient(circle at top, #17366a 0%, #0a1533 58%, #050b1c 100%);
+}
+
+#bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+}
+
+a {
+    color: #9fd5ff;
+}
+
+.center-box {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.form-card,
+.panel,
+.question-box {
+    width: min(92vw, 460px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 20px 45px rgba(4, 9, 26, 0.5);
+}
+
+.form-card {
+    padding: 34px 30px;
+    text-align: center;
+}
+
+.form-card h2 {
+    margin: 0 0 14px;
+    font-family: "Orbitron", sans-serif;
+}
+
+.form-card p {
+    color: var(--muted);
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid rgba(170, 195, 255, 0.22);
+    background: rgba(4, 10, 26, 0.45);
+    color: var(--text);
+    padding: 12px 14px;
+    margin: 10px 0;
+    outline: none;
+}
+
+input:focus {
+    border-color: #66d8ff;
+    box-shadow: 0 0 0 3px rgba(71, 186, 255, 0.2);
+}
+
+button,
+.btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: white;
+    cursor: pointer;
+    font-weight: 700;
+    text-decoration: none;
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover,
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(58, 167, 255, 0.35);
+}
+
+.error {
+    margin: 0 0 10px;
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 40px;
+}
+
+.eye {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.page-wrap {
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.navbar {
+    width: min(980px, 100%);
+    margin: 0 auto 24px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(8, 16, 36, 0.72);
+}
+
+.menu-button {
+    font-size: 22px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text);
+    border: 0;
+}
+
+.dropdown {
+    display: none;
+    position: absolute;
+    right: max(20px, calc((100vw - 980px) / 2 + 20px));
+    top: 90px;
+    min-width: 170px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(8, 16, 36, 0.95);
+    overflow: hidden;
+}
+
+.dropdown a {
+    display: block;
+    color: var(--text);
+    padding: 10px 12px;
+    text-decoration: none;
+}
+
+.dropdown a:hover {
+    background: var(--surface-soft);
+}
+
+.panel {
+    width: min(760px, 95vw);
+    padding: 26px;
+    margin: 0 auto 20px;
+}
+
+.panel.narrow {
+    width: min(560px, 95vw);
+}
+
+.panel-title {
+    margin-top: 0;
+    text-align: center;
+    font-family: "Orbitron", sans-serif;
+}
+
+.section-grid {
+    width: min(980px, 95vw);
+    margin: 18px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(8, 16, 36, 0.74);
+    text-align: center;
+}
+
+.question-box {
+    width: min(760px, 95vw);
+    margin: 80px auto;
+    padding: 28px;
+    position: relative;
+}
+
+.option {
+    display: block;
+    padding: 10px 12px;
+    margin: 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+#timer {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    color: #ffcb6d;
+    font-weight: 700;
+}
+
+.metric {
+    margin: 8px 0;
+}
+
+.chart-card {
+    width: min(560px, 95vw);
+    margin: 20px auto;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(8, 16, 36, 0.74);
+}
+
+.status-ok {
+    color: #6affb5;
+}
+
+.status-warn {
+    color: #ff9a9a;
+}
+
+.status-info {
+    color: #7dd3ff;
+}

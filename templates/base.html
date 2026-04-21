@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500&display=swap" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<!-- BACKGROUND (COMMON FOR ALL PAGES) -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- PAGE CONTENT -->
+{% block content %}{% endblock %}
+
+<!-- COMMON JS -->
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

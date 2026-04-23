@@ -1,27 +1,56 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Start Test</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Instructions | SkillTrack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+<body class="auth-container">
+<canvas id="bg-canvas"></canvas>
 
-<div class="box">
-    <h2>Quantitative Aptitude Test</h2>
-
-    <p><strong>Instructions:</strong></p>
-    <ul style="text-align:left">
-        <li>Total Questions: 10</li>
-        <li>Time Limit: 10 minutes</li>
-        <li>Do not refresh the page</li>
-        <li>Each question will record time</li>
-    </ul>
-
-    <a href="/start_test">
-        <button>Start Test</button>
-    </a>
+<div class="top-bar-controls">
+    <button class="btn-ghost" onclick="toggleMode()" id="theme-toggle">
+        <i class="fa-solid fa-moon"></i> Dark Mode
+    </button>
 </div>
 
+<main class="glass-panel auth-card" style="max-width: 600px;">
+    <div style="text-align: center; margin-bottom: 32px;">
+        <div class="icon-box" style="margin: 0 auto 16px; width: 64px; height: 64px; color: var(--primary-2); background: rgba(124, 58, 237, 0.1);"><i class="fa-solid fa-circle-info"></i></div>
+        <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 8px;">Test Instructions</h1>
+        <p style="color: var(--muted);">Please read carefully before starting your assessment.</p>
+    </div>
 
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <div style="color: var(--accent); font-size: 20px; margin-top: 2px;"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <h4 style="font-weight: 700; margin-bottom: 4px;">10 Questions</h4>
+                <p style="color: var(--muted); font-size: 14px; line-height: 1.5;">Each section contains 10 carefully curated questions to test your skills.</p>
+            </div>
+        </div>
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <div style="color: var(--primary); font-size: 20px; margin-top: 2px;"><i class="fa-solid fa-clock"></i></div>
+            <div>
+                <h4 style="font-weight: 700; margin-bottom: 4px;">60s Per Question</h4>
+                <p style="color: var(--muted); font-size: 14px; line-height: 1.5;">You have 60 seconds for each question. The timer is visible at the top right.</p>
+            </div>
+        </div>
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <div style="color: var(--danger); font-size: 20px; margin-top: 2px;"><i class="fa-solid fa-ban"></i></div>
+            <div>
+                <h4 style="font-weight: 700; margin-bottom: 4px;">No Refresh</h4>
+                <p style="color: var(--muted); font-size: 14px; line-height: 1.5;">Do not refresh the page or navigate away. Doing so may cause loss of progress.</p>
+            </div>
+        </div>
+    </div>
 
+    <a href="/test" class="btn-primary" style="width: 100%; text-decoration: none;">
+        <span>I Understand, Let's Go</span> <i class="fa-solid fa-arrow-right"></i>
+    </a>
+</main>
+
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
 </body>
 </html>

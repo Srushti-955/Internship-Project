@@ -1,462 +1,69 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login – Aptitude Intelligence System</title>
+    <title>Login | SkillTrack</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        :root {
-            --primary: #00d4ff;
-            --accent: #7b2fff;
-            --glow: #00aaff;
-            --bg-deep: #020818;
-            --card-bg: rgba(5, 20, 50, 0.75);
-            --text: #e0f0ff;
-            --muted: #6a8aaa;
-        }
-
-        body {
-            min-height: 100vh;
-            background: var(--bg-deep);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Exo 2', sans-serif;
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* ── 3D Canvas Background ── */
-        #bg-canvas {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 0;
-        }
-
-        /* Radial vignette overlay */
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(ellipse at center,
-                transparent 30%,
-                rgba(2, 8, 24, 0.6) 100%);
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        /* ── Login Card ── */
-        .center-box {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .form-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(20px) saturate(1.4);
-            -webkit-backdrop-filter: blur(20px) saturate(1.4);
-            border: 1px solid rgba(0, 212, 255, 0.18);
-            border-radius: 20px;
-            padding: 48px 40px 40px;
-            width: 100%;
-            max-width: 400px;
-            box-shadow:
-                0 0 0 1px rgba(0,212,255,0.08),
-                0 8px 32px rgba(0,0,0,0.5),
-                0 0 60px rgba(0, 170, 255, 0.08),
-                inset 0 1px 0 rgba(255,255,255,0.07);
-            animation: cardIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(30px) scale(0.97); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* Brand header */
-        .brand {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        .brand-icon {
-            width: 52px;
-            height: 52px;
-            margin: 0 auto 12px;
-            position: relative;
-        }
-
-        .brand-icon svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 10px var(--primary));
-        }
-
-        .brand-name {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--primary);
-            opacity: 0.8;
-            margin-bottom: 4px;
-        }
-
-        .form-card h2 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--text);
-            letter-spacing: 1px;
-        }
-
-        /* Error */
-        .error {
-            background: rgba(255, 60, 80, 0.12);
-            border: 1px solid rgba(255, 60, 80, 0.35);
-            border-radius: 8px;
-            padding: 10px 14px;
-            color: #ff6b7a;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        /* Inputs */
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 13px 16px;
-            background: rgba(0, 20, 50, 0.6);
-            border: 1px solid rgba(0, 212, 255, 0.2);
-            border-radius: 10px;
-            color: var(--text);
-            font-family: 'Exo 2', sans-serif;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.25s, box-shadow 0.25s;
-        }
-
-        input::placeholder { color: var(--muted); }
-
-        input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12), 0 0 12px rgba(0,212,255,0.1);
-        }
-
-        .password-box {
-            position: relative;
-        }
-
-        .password-box input {
-            padding-right: 44px;
-        }
-
-        .eye {
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            cursor: pointer;
-            font-size: 16px;
-            opacity: 0.5;
-            transition: opacity 0.2s;
-            user-select: none;
-        }
-
-        .eye:hover { opacity: 1; }
-
-        /* Submit button */
-        button[type="submit"] {
-            width: 100%;
-            padding: 13px;
-            background: linear-gradient(135deg, #0077cc, var(--accent));
-            border: none;
-            border-radius: 10px;
-            color: #fff;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.15s, box-shadow 0.3s;
-            box-shadow: 0 4px 20px rgba(0, 119, 204, 0.35);
-            margin-top: 4px;
-        }
-
-        button[type="submit"]::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
-        }
-
-        button[type="submit"]:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 28px rgba(0, 119, 204, 0.55), 0 0 20px rgba(123,47,255,0.3);
-        }
-
-        button[type="submit"]:active { transform: translateY(0); }
-
-        /* Footer link */
-        .form-card > p {
-            text-align: center;
-            margin-top: 22px;
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .form-card > p a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 500;
-            transition: opacity 0.2s;
-        }
-
-        .form-card > p a:hover { opacity: 0.75; text-decoration: underline; }
-
-        /* Scan line on card */
-        .form-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--primary), transparent);
-            border-radius: 20px 20px 0 0;
-            animation: scanPulse 3s ease-in-out infinite;
-        }
-
-        @keyframes scanPulse {
-            0%, 100% { opacity: 0.4; }
-            50% { opacity: 1; }
-        }
-
-        .form-card { position: relative; }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body>
-
-<!-- 3D Cluster Background -->
+<body class="auth-container">
 <canvas id="bg-canvas"></canvas>
 
-<div class="center-box">
-    <div class="form-card">
-
-        <div class="brand">
-            <div class="brand-icon">
-                <!-- Neural/brain SVG icon -->
-                <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="26" cy="26" r="24" stroke="#00d4ff" stroke-width="1.2" opacity="0.4"/>
-                    <circle cx="26" cy="12" r="4" fill="#00d4ff" opacity="0.9"/>
-                    <circle cx="40" cy="20" r="3.5" fill="#7b2fff" opacity="0.9"/>
-                    <circle cx="40" cy="34" r="3.5" fill="#00d4ff" opacity="0.8"/>
-                    <circle cx="26" cy="40" r="4" fill="#7b2fff" opacity="0.9"/>
-                    <circle cx="12" cy="34" r="3.5" fill="#00d4ff" opacity="0.8"/>
-                    <circle cx="12" cy="20" r="3.5" fill="#7b2fff" opacity="0.9"/>
-                    <circle cx="26" cy="26" r="5" fill="#00d4ff" opacity="0.6"/>
-                    <line x1="26" y1="16" x2="26" y2="21" stroke="#00d4ff" stroke-width="1.2" opacity="0.6"/>
-                    <line x1="37" y1="22" x2="31" y2="24" stroke="#7b2fff" stroke-width="1.2" opacity="0.6"/>
-                    <line x1="37" y1="32" x2="31" y2="28" stroke="#00d4ff" stroke-width="1.2" opacity="0.6"/>
-                    <line x1="26" y1="36" x2="26" y2="31" stroke="#7b2fff" stroke-width="1.2" opacity="0.6"/>
-                    <line x1="15" y1="32" x2="21" y2="28" stroke="#00d4ff" stroke-width="1.2" opacity="0.6"/>
-                    <line x1="15" y1="22" x2="21" y2="24" stroke="#7b2fff" stroke-width="1.2" opacity="0.6"/>
-                </svg>
-            </div>
-            <div class="brand-name">Aptitude Intelligence System</div>
-            <h2>Welcome Back</h2>
-        </div>
-
-        {% if error %}
-            <p class="error">{{ error }}</p>
-        {% endif %}
-
-        <form method="POST">
-            <input type="text" name="roll_no" placeholder="Roll Number" required>
-            <div class="password-box">
-                <input type="password" id="password" name="password" placeholder="Password" required>
-                <span onclick="togglePassword()" class="eye">👁️</span>
-            </div>
-            <button type="submit">LOGIN</button>
-        </form>
-
-        <p>New user? <a href="/register">Register</a></p>
-    </div>
+<div class="top-bar-controls">
+    <button class="btn-ghost" onclick="toggleMode()" id="theme-toggle">
+        <i class="fa-solid fa-moon"></i> Dark Mode
+    </button>
 </div>
 
+<main class="glass-panel auth-card">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <div class="icon-box" style="margin: 0 auto 16px; width: 64px; height: 64px;"><i class="fa-solid fa-shield-halved"></i></div>
+        <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 8px;">Welcome Back</h1>
+        <p style="color: var(--muted);">Sign in to your assessment portal</p>
+    </div>
+
+    {% if error %}
+    <div style="background: rgba(220, 38, 38, 0.1); color: var(--danger); padding: 12px 16px; border-radius: 0; margin-bottom: 24px; font-size: 14px; text-align: center; border: 1px solid rgba(220, 38, 38, 0.2);">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" onsubmit="showLoading(this)">
+        <div class="form-group">
+            <label for="roll_no">Roll Number</label>
+            <input id="roll_no" type="text" name="roll_no" placeholder="Enter your roll number" required>
+        </div>
+        <div class="form-group" style="position: relative;">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="••••••••" required>
+            <i class="fa-regular fa-eye" style="position: absolute; right: 16px; top: 42px; color: var(--muted); cursor: pointer;" onclick="togglePassword('password', this)"></i>
+        </div>
+        
+        <button id="loginBtn" class="btn-primary" type="submit" style="width:100%; margin-top: 8px; height: 52px;">
+            <span>Sign In</span>
+        </button>
+    </form>
+
+    <div style="margin-top: 32px; text-align: center; color: var(--muted); font-size: 14px;">
+        New to SkillTrack? <a href="/register" style="color: var(--primary); font-weight: 600; text-decoration: none;">Create an account</a>
+    </div>
+</main>
+
 <script>
-/* ── Toggle Password ── */
-function togglePassword() {
-    let pass = document.getElementById("password");
-    pass.type = pass.type === "password" ? "text" : "password";
+function togglePassword(id, icon) {
+    const input = document.getElementById(id);
+    const isPassword = input.type === "password";
+    input.type = isPassword ? "text" : "password";
+    icon.classList.toggle("fa-eye");
+    icon.classList.toggle("fa-eye-slash");
 }
 
-/* ── 3D Cluster / Neural Network Background ── */
-(function () {
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
-
-    let W, H, nodes, mouse = { x: 0, y: 0 };
-
-    const CONFIG = {
-        nodeCount: 90,
-        connectionDist: 160,
-        nodeRadius: { min: 1.5, max: 4 },
-        speed: 0.35,
-        depth: 600,       // faux Z depth
-        fov: 400,
-        colors: {
-            node1: [0, 212, 255],
-            node2: [123, 47, 255],
-        },
-        pulseSpeed: 0.015,
-    };
-
-    function resize() {
-        W = canvas.width  = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-    }
-
-    function randBetween(a, b) { return a + Math.random() * (b - a); }
-
-    function createNodes() {
-        nodes = [];
-        for (let i = 0; i < CONFIG.nodeCount; i++) {
-            const t = Math.random();
-            const baseColor = t < 0.5 ? CONFIG.colors.node1 : CONFIG.colors.node2;
-            nodes.push({
-                x: randBetween(-W, W),
-                y: randBetween(-H, H),
-                z: randBetween(0, CONFIG.depth),
-                vx: randBetween(-CONFIG.speed, CONFIG.speed),
-                vy: randBetween(-CONFIG.speed, CONFIG.speed),
-                vz: randBetween(-CONFIG.speed * 0.5, CONFIG.speed * 0.5),
-                r: randBetween(CONFIG.nodeRadius.min, CONFIG.nodeRadius.max),
-                color: baseColor,
-                phase: Math.random() * Math.PI * 2,
-            });
-        }
-    }
-
-    function project(x, y, z) {
-        const scale = CONFIG.fov / (CONFIG.fov + z);
-        return {
-            sx: x * scale + W / 2,
-            sy: y * scale + H / 2,
-            scale,
-        };
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, W, H);
-
-        // Deep space gradient background
-        const bg = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.8);
-        bg.addColorStop(0, '#030f28');
-        bg.addColorStop(1, '#010610');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
-
-        const now = Date.now() * CONFIG.pulseSpeed;
-
-        // Sort by Z for painter's algorithm
-        const sorted = [...nodes].sort((a, b) => b.z - a.z);
-
-        // Draw connections
-        for (let i = 0; i < sorted.length; i++) {
-            const a = sorted[i];
-            const pa = project(a.x, a.y, a.z);
-            for (let j = i + 1; j < sorted.length; j++) {
-                const b = sorted[j];
-                const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
-                const dist3d = Math.sqrt(dx*dx + dy*dy + dz*dz * 0.5);
-                if (dist3d < CONFIG.connectionDist) {
-                    const pb = project(b.x, b.y, b.z);
-                    const alpha = (1 - dist3d / CONFIG.connectionDist) * 0.5 * pa.scale;
-                    const midColor = [...a.color];
-                    const grad = ctx.createLinearGradient(pa.sx, pa.sy, pb.sx, pb.sy);
-                    grad.addColorStop(0, `rgba(${a.color.join(',')},${alpha})`);
-                    grad.addColorStop(1, `rgba(${b.color.join(',')},${alpha})`);
-                    ctx.beginPath();
-                    ctx.strokeStyle = grad;
-                    ctx.lineWidth = pa.scale * 1.2;
-                    ctx.moveTo(pa.sx, pa.sy);
-                    ctx.lineTo(pb.sx, pb.sy);
-                    ctx.stroke();
-                }
-            }
-        }
-
-        // Draw nodes
-        for (const node of sorted) {
-            const p = project(node.x, node.y, node.z);
-            if (p.sx < -50 || p.sx > W + 50 || p.sy < -50 || p.sy > H + 50) continue;
-            const pulse = 0.7 + 0.3 * Math.sin(now + node.phase);
-            const r = node.r * p.scale * pulse;
-            const alpha = 0.5 + 0.5 * p.scale;
-
-            // Glow
-            const glow = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, r * 5);
-            glow.addColorStop(0, `rgba(${node.color.join(',')},${alpha * 0.35})`);
-            glow.addColorStop(1, `rgba(${node.color.join(',')},0)`);
-            ctx.beginPath();
-            ctx.arc(p.sx, p.sy, r * 5, 0, Math.PI * 2);
-            ctx.fillStyle = glow;
-            ctx.fill();
-
-            // Core dot
-            ctx.beginPath();
-            ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${node.color.join(',')},${alpha})`;
-            ctx.fill();
-        }
-
-        // Update positions
-        const mx = (mouse.x - W / 2) * 0.00015;
-        const my = (mouse.y - H / 2) * 0.00015;
-
-        for (const node of nodes) {
-            node.x += node.vx + mx * node.z;
-            node.y += node.vy + my * node.z;
-            node.z += node.vz;
-
-            // Wrap around
-            if (node.x > W)  node.x = -W;
-            if (node.x < -W) node.x = W;
-            if (node.y > H)  node.y = -H;
-            if (node.y < -H) node.y = H;
-            if (node.z > CONFIG.depth) node.z = 0;
-            if (node.z < 0) node.z = CONFIG.depth;
-        }
-
-        requestAnimationFrame(draw);
-    }
-
-    window.addEventListener('mousemove', e => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-    });
-
-    window.addEventListener('resize', () => { resize(); createNodes(); });
-
-    resize();
-    createNodes();
-    draw();
-})();
+function showLoading(form) {
+    const btn = document.getElementById("loginBtn");
+    btn.innerHTML = '<span class="loader"></span> <span style="margin-left:8px;">Signing in...</span>';
+    btn.disabled = true;
+}
 </script>
+<script src="{{ url_for('static', filename='bg.js') }}"></script>
 </body>
 </html>

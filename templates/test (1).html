@@ -1,116 +1,157 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Test – Aptitude Intelligence System</title>
+    <title>Assessment</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-        :root { --primary:#00d4ff; --accent:#7b2fff; --bg-deep:#020818; --card-bg:rgba(5,20,50,0.82); --text:#e0f0ff; --muted:#6a8aaa; }
-        body { min-height:100vh; background:var(--bg-deep); font-family:'Exo 2',sans-serif; position:relative; overflow-x:hidden; }
-        #bg-canvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; }
-        body::after { content:''; position:fixed; inset:0; background:radial-gradient(ellipse at center,transparent 30%,rgba(2,8,24,0.55) 100%); z-index:1; pointer-events:none; }
-
-        .page { position:relative; z-index:10; padding:40px 20px; }
-
-        /* ── HOME MODE ── */
-        .home-wrap { text-align:center; margin-top:100px; }
-        .home-wrap h2 { font-family:'Orbitron',sans-serif; font-size:26px; color:var(--text); margin-bottom:30px; letter-spacing:2px; }
-        .home-card { background:var(--card-bg); backdrop-filter:blur(16px); border:1px solid rgba(0,212,255,0.18); border-radius:18px; padding:32px 36px; width:280px; margin:0 auto; box-shadow:0 8px 32px rgba(0,0,0,0.4); }
-        .home-card a { display:block; padding:13px; margin:8px 0; background:rgba(0,212,255,0.07); border:1px solid rgba(0,212,255,0.15); border-radius:10px; color:var(--primary); text-decoration:none; font-family:'Orbitron',sans-serif; font-size:12px; letter-spacing:1px; transition:background 0.2s,transform 0.15s; }
-        .home-card a:hover { background:rgba(0,212,255,0.15); transform:translateX(4px); }
-
-        /* ── SECTIONS MODE ── */
-        .sections-wrap { text-align:center; margin-top:60px; }
-        .sections-wrap h2 { font-family:'Orbitron',sans-serif; font-size:22px; color:var(--text); margin-bottom:30px; letter-spacing:2px; }
-        .sections-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; }
-        .section-card { background:var(--card-bg); backdrop-filter:blur(16px); border:1px solid rgba(0,212,255,0.18); border-radius:16px; padding:24px 20px; width:220px; text-align:center; }
-        .section-card h3 { font-family:'Orbitron',sans-serif; font-size:13px; color:var(--primary); margin-bottom:14px; letter-spacing:1px; }
-        .section-card .done { color:#00ffaa; font-size:13px; }
-        .section-card a { display:inline-block; padding:9px 20px; background:linear-gradient(135deg,#0077cc,var(--accent)); border-radius:8px; color:#fff; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:1px; transition:transform 0.15s; }
-        .section-card a:hover { transform:translateY(-2px); }
-
-        /* ── QUESTION MODE ── */
-        .question-wrap { max-width:580px; margin:80px auto 0; }
-        .q-card { background:var(--card-bg); backdrop-filter:blur(20px); border:1px solid rgba(0,212,255,0.18); border-radius:20px; padding:36px 32px; position:relative; box-shadow:0 8px 40px rgba(0,0,0,0.5); }
-        .q-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--primary),transparent); border-radius:20px 20px 0 0; }
-        .timer-box { position:absolute; top:18px; right:20px; background:rgba(255,50,50,0.12); border:1px solid rgba(255,80,80,0.3); border-radius:8px; padding:6px 14px; color:#ff6b7a; font-family:'Orbitron',sans-serif; font-size:18px; font-weight:700; }
-        .q-meta { font-size:12px; color:var(--muted); letter-spacing:1px; margin-bottom:16px; text-transform:uppercase; }
-        .q-text { font-size:16px; color:var(--text); line-height:1.6; margin-bottom:26px; }
-        .options { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
-        .option-label { display:flex; align-items:center; gap:12px; padding:12px 16px; background:rgba(0,20,50,0.5); border:1px solid rgba(0,212,255,0.12); border-radius:10px; cursor:pointer; transition:border-color 0.2s,background 0.2s; color:var(--text); font-size:14px; }
-        .option-label:hover { border-color:rgba(0,212,255,0.35); background:rgba(0,212,255,0.06); }
-        .option-label input { accent-color:var(--primary); }
-        .submit-btn { width:100%; padding:13px; background:linear-gradient(135deg,#0077cc,var(--accent)); border:none; border-radius:10px; color:#fff; font-family:'Orbitron',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; cursor:pointer; transition:transform 0.15s,box-shadow 0.3s; box-shadow:0 4px 20px rgba(0,119,204,0.35); }
-        .submit-btn:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(0,119,204,0.5); }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
 
-<div class="page">
-
-{% if mode == "home" %}
-<div class="home-wrap">
-    <h2>Test 1</h2>
-    <div class="home-card">
-        <a href="/start_test">📝 Attempt Test</a>
-        <a href="/result">🏆 View Result</a>
-        <a href="/analysis">📊 Analysis</a>
-    </div>
+<div class="top-bar-controls">
+    <button class="btn-ghost" onclick="toggleMode()" id="theme-toggle">
+        <i class="fa-solid fa-moon"></i> Dark Mode
+    </button>
+    <a href="/instructions" class="btn-ghost" target="_blank">
+        <i class="fa-solid fa-circle-info"></i> Instructions
+    </a>
+    <select class="btn-ghost" onchange="changeBg(this.value)" id="bg-selector">
+        <option value="nodes">Network</option>
+        <option value="bubbles">Bubbles</option>
+        <option value="stars">Starfield</option>
+    </select>
 </div>
-{% endif %}
 
-
-{% if mode == "sections" %}
-<div class="sections-wrap">
-    <h2>Select Section</h2>
-    <div class="sections-grid">
-        {% for s in sections %}
-        <div class="section-card">
-            <h3>{{ s.section_name }}</h3>
-            {% if s.id in completed %}
-            <p class="done">✔ Completed</p>
-            {% else %}
-            <a href="/question/{{ s.id }}">Start →</a>
-            {% endif %}
+<div class="page-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>SkillTrack</h2>
+            <p style="color:var(--muted); font-size: 14px; margin-top: 4px;">Aptitude Portal</p>
         </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
+        <nav class="nav-links">
+            <a class="nav-link" href="/dashboard"><i class="fa-solid fa-grid-2"></i> Dashboard</a>
+            <a class="nav-link active" href="/test"><i class="fa-solid fa-pen-nib"></i> Tests</a>
+            <a class="nav-link" href="/result"><i class="fa-solid fa-trophy"></i> Results</a>
+            <a class="nav-link" href="/analysis"><i class="fa-solid fa-chart-simple"></i> Analysis</a>
+        </nav>
+    </aside>
 
+    <main class="main-content">
+        {% if mode == "home" %}
+        <header style="margin-bottom: 40px;">
+            <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 8px;">Aptitude Assessment</h1>
+            <p style="color:var(--muted);">Select a test section to begin your evaluation.</p>
+        </header>
+        
+        <section class="glass-panel" style="padding: 40px; text-align: center; max-width: 600px; margin: 0 auto;">
+            <div class="icon-box" style="margin: 0 auto 24px; width: 80px; height: 80px; font-size: 32px;"><i class="fa-solid fa-file-pen"></i></div>
+            <h2 style="margin-bottom: 16px;">General Aptitude Test 1</h2>
+            <p style="color:var(--muted); margin-bottom: 32px; line-height: 1.6;">This test covers quantitative, logical, and verbal reasoning sections. Ensure you have read the instructions before starting.</p>
+            <div style="display:flex; gap:16px; justify-content: center;">
+                <a class="btn-primary" href="/start_test">Start Assessment</a>
+                <a class="btn-ghost" href="/instructions" target="_blank">View Instructions</a>
+                <a class="btn-ghost" href="/result">View History</a>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if mode == "sections" %}
+        <header style="margin-bottom: 40px;">
+            <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 8px;">Test Sections</h1>
+            <p style="color:var(--muted);">Complete all sections to finish the assessment.</p>
+        </header>
+
+        <div class="card-grid">
+            {% for s in sections %}
+            <article class="glass-panel action-card">
+                <div class="icon-box"><i class="fa-solid fa-layer-group"></i></div>
+                <h3 style="font-size: 20px;">{{ s.section_name }}</h3>
+                {% if s.id in completed %}
+                <div style="color: var(--accent); font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-circle-check"></i> Completed
+                </div>
+                {% else %}
+                <p style="color: var(--muted); font-size: 14px;">10 Questions • 10 Minutes</p>
+                <a class="btn-primary" href="/question/{{ s.id }}" style="margin-top: auto;">Begin Section</a>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if mode == "question" %}
+        <div class="question-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+                <div>
+                    <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Question {{ index }} of {{ total }}</span>
+                </div>
+                <div class="timer-box" id="timer">60s</div>
+            </div>
+
+            <section class="glass-panel" style="padding: 48px;">
+                <h2 style="margin-bottom: 32px; line-height: 1.4; font-weight: 600;">{{ q.question }}</h2>
+
+                <form method="POST">
+                    <input type="hidden" name="time_taken" id="time_taken">
+                    
+                    <div class="options-list">
+                        <label class="option-item">
+                            <input type="radio" name="ans" value="A" required>
+                            <span>{{ q.optionA }}</span>
+                        </label>
+                        <label class="option-item">
+                            <input type="radio" name="ans" value="B">
+                            <span>{{ q.optionB }}</span>
+                        </label>
+                        <label class="option-item">
+                            <input type="radio" name="ans" value="C">
+                            <span>{{ q.optionC }}</span>
+                        </label>
+                        <label class="option-item">
+                            <input type="radio" name="ans" value="D">
+                            <span>{{ q.optionD }}</span>
+                        </label>
+                    </div>
+
+                    <div style="margin-top: 40px; display: flex; justify-content: flex-end;">
+                        <button class="btn-primary" type="submit" onclick="saveTime()">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<script>
+function changeBg(mode) {
+    window.dispatchEvent(new CustomEvent('change-bg', { detail: { mode: mode } }));
+}
+
+// Initial setup for bg selector
+(function() {
+    const bgMode = localStorage.getItem('bg-mode') || 'nodes';
+    const selector = document.getElementById('bg-selector');
+    if (selector) selector.value = bgMode;
+})();
 
 {% if mode == "question" %}
-<div class="question-wrap">
-    <div class="q-card">
-        <div class="timer-box" id="timer">60</div>
-        <div class="q-meta">Question {{ index }} / {{ total }}</div>
-        <p class="q-text">{{ q.question }}</p>
-        <form method="POST">
-            <input type="hidden" name="time_taken" id="time_taken">
-            <div class="options">
-                <label class="option-label"><input type="radio" name="ans" value="A" required> {{ q.optionA }}</label>
-                <label class="option-label"><input type="radio" name="ans" value="B"> {{ q.optionB }}</label>
-                <label class="option-label"><input type="radio" name="ans" value="C"> {{ q.optionC }}</label>
-                <label class="option-label"><input type="radio" name="ans" value="D"> {{ q.optionD }}</label>
-            </div>
-            <button class="submit-btn" type="submit" onclick="saveTime()">NEXT →</button>
-        </form>
-    </div>
-</div>
-<script>
 let time = 60;
 const interval = setInterval(() => {
-    if (time > 0) { time--; document.getElementById("timer").innerText = time; }
-    else { clearInterval(interval); document.querySelector('form').submit(); }
+    if (time > 0) {
+        time -= 1;
+        document.getElementById("timer").innerText = `${time}s`;
+    }
 }, 1000);
-function saveTime() { document.getElementById("time_taken").value = 60 - time; }
-</script>
+function saveTime() {
+    clearInterval(interval);
+    document.getElementById("time_taken").value = 60 - time;
+}
 {% endif %}
-
-</div>
-
+</script>
 <script src="{{ url_for('static', filename='bg.js') }}"></script>
 </body>
 </html>

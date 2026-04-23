@@ -8,11 +8,60 @@
 <body>
 <canvas id="bg-canvas"></canvas>
 
+<div class="top-bar-controls">
+    <button class="theme-btn" id="theme-toggle" onclick="toggleMode()">
+        <span id="theme-icon">🌙</span> Dark Mode
+    </button>
+    <a href="/instructions" class="instr-btn" id="instr-btn" target="_blank">
+        <span>📖</span> Instructions
+    </a>
+    <select class="theme-btn" onchange="changeBg(this.value)" id="bg-selector">
+        <option value="nodes">Network</option>
+        <option value="bubbles">Bubbles</option>
+        <option value="stars">Starfield</option>
+    </select>
+</div>
+
+<script>
+    function toggleMode() {
+        document.body.classList.toggle("dark");
+        const mode = document.body.classList.contains("dark") ? "dark" : "light";
+        localStorage.setItem("ui-mode", mode);
+        updateThemeUI(mode);
+    }
+
+    function updateThemeUI(mode) {
+        const btn = document.getElementById('theme-toggle');
+        const icon = document.getElementById('theme-icon');
+        if (mode === "dark") {
+            btn.innerHTML = '<span id="theme-icon">☀️</span> Light Mode';
+        } else {
+            btn.innerHTML = '<span id="theme-icon">🌙</span> Dark Mode';
+        }
+    }
+
+    function changeBg(mode) {
+        window.dispatchEvent(new CustomEvent('change-bg', { detail: { mode: mode } }));
+    }
+
+    (function applySavedMode() {
+        const mode = localStorage.getItem("ui-mode") || "light";
+        if (mode === "dark") {
+            document.body.classList.add("dark");
+        }
+        updateThemeUI(mode);
+
+        const bgMode = localStorage.getItem('bg-mode') || 'nodes';
+        document.getElementById('bg-selector').value = bgMode;
+    })();
+</script>
+
 {% if mode == "home" %}
 <div class="page-wrap">
 <div class="panel">
 <h2 class="panel-title">Test 1</h2>
 <p><a class="btn" href="/start_test">Attempt Test</a></p>
+<p><a class="btn" href="/instructions" target="_blank">Instructions</a></p>
 <p><a class="btn" href="/result">View Result</a></p>
 <p><a class="btn" href="/analysis">Analysis</a></p>
 </div>

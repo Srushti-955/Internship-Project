@@ -236,12 +236,7 @@ USE aptitude_system;
 SELECT * FROM test_answers;
 SELECT * from STUDENTS;
 select* from valid_students;
-INSERT INTO students (roll_no, name, password) VALUES
-('RS033','Shruti Kulkarni', 'shruti@33'),
-('RS041','Omkar Sawant', 'omkar@41');
-DROP DATABASE aptitude_system;
-CREATE DATABASE aptitude_system;
-USE aptitude_system;
+
 
 
 

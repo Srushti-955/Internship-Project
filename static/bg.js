@@ -1,158 +1,211 @@
-/* Cluster-style animated background */
+/* 3 Different Background Animations */
 (function () {
     const canvas = document.getElementById("bg-canvas");
     if (!canvas) return;
 
     const ctx = canvas.getContext("2d");
-    let width = 0;
-    let height = 0;
+    let width, height;
     let particles = [];
-    const pointer = { x: 0, y: 0 };
+    let animationId;
+    let currentMode = localStorage.getItem('bg-mode') || 'nodes';
 
     const CONFIG = {
-        count: 120,
-        depth: 900,
-        fov: 540,
-        maxLinkDistance: 200,
-        minRadius: 1.2,
-        maxRadius: 3.8,
-        drift: 0.16,
-        orbitRadius: 80,
-        orbitSpeed: 0.0005,
-        colors: [
-            [27, 223, 255],
-            [117, 79, 255],
-            [255, 90, 170]
-        ]
+        nodes: {
+            count: 80,
+            linkDist: 150,
+            speed: 0.5,
+            colors: ['#2c74ff', '#6658ff', '#53e3a6']
+        },
+        bubbles: {
+            count: 40,
+            maxRadius: 100,
+            speed: 0.8,
+            colors: ['rgba(79, 70, 229, 0.15)', 'rgba(124, 58, 237, 0.15)', 'rgba(16, 185, 129, 0.15)']
+        },
+        stars: {
+            count: 200,
+            speed: 0.2,
+            colors: ['#ffffff', '#ffd577', '#59b3ff']
+        }
     };
-
-    function randomBetween(min, max) {
-        return min + Math.random() * (max - min);
-    }
 
     function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
+        initParticles();
     }
 
-    function project(point) {
-        const scale = CONFIG.fov / (CONFIG.fov + point.z);
-        return {
-            x: point.x * scale + width / 2,
-            y: point.y * scale + height / 2,
-            scale
-        };
-    }
-
-    function createParticles() {
+    function initParticles() {
         particles = [];
-        for (let i = 0; i < CONFIG.count; i += 1) {
-            particles.push({
-                x: randomBetween(-width, width),
-                y: randomBetween(-height, height),
-                z: randomBetween(0, CONFIG.depth),
-                vx: randomBetween(-CONFIG.drift, CONFIG.drift),
-                vy: randomBetween(-CONFIG.drift, CONFIG.drift),
-                vz: randomBetween(-CONFIG.drift * 0.2, CONFIG.drift * 0.2),
-                radius: randomBetween(CONFIG.minRadius, CONFIG.maxRadius),
-                color: CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)],
-                phase: randomBetween(0, Math.PI * 2),
-                orbit: randomBetween(20, CONFIG.orbitRadius)
-            });
-        }
-    }
-
-    function drawBackground() {
-        const gradient = ctx.createRadialGradient(
-            width * 0.5, height * 0.45, 20,
-            width * 0.5, height * 0.5, Math.max(width, height)
-        );
-        gradient.addColorStop(0, "#12254f");
-        gradient.addColorStop(0.55, "#0a1530");
-        gradient.addColorStop(1, "#040913");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
-    }
-
-    function drawFrame(timestamp) {
-        drawBackground();
-        const time = timestamp * CONFIG.orbitSpeed;
-        const influenceX = (pointer.x - width / 2) * 0.00009;
-        const influenceY = (pointer.y - height / 2) * 0.00009;
-        const sorted = [...particles].sort((a, b) => b.z - a.z);
-
-        for (let i = 0; i < sorted.length; i += 1) {
-            const p1 = sorted[i];
-            const s1 = project(p1);
-
-            for (let j = i + 1; j < sorted.length; j += 1) {
-                const p2 = sorted[j];
-                const dx = p1.x - p2.x;
-                const dy = p1.y - p2.y;
-                const dz = (p1.z - p2.z) * 0.6;
-                const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                if (distance > CONFIG.maxLinkDistance) continue;
-
-                const s2 = project(p2);
-                const alpha = (1 - distance / CONFIG.maxLinkDistance) * 0.42 * s1.scale;
-                const blend = ctx.createLinearGradient(s1.x, s1.y, s2.x, s2.y);
-                blend.addColorStop(0, `rgba(${p1.color.join(",")}, ${alpha})`);
-                blend.addColorStop(1, `rgba(${p2.color.join(",")}, ${alpha})`);
-                ctx.strokeStyle = blend;
-                ctx.lineWidth = Math.max(0.4, s1.scale);
-                ctx.beginPath();
-                ctx.moveTo(s1.x, s1.y);
-                ctx.lineTo(s2.x, s2.y);
-                ctx.stroke();
+        const mode = CONFIG[currentMode];
+        for (let i = 0; i < mode.count; i++) {
+            if (currentMode === 'nodes') {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * mode.speed,
+                    vy: (Math.random() - 0.5) * mode.speed,
+                    radius: Math.random() * 2 + 1,
+                    color: mode.colors[Math.floor(Math.random() * mode.colors.length)]
+                });
+            } else if (currentMode === 'bubbles') {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * mode.speed,
+                    vy: (Math.random() - 0.5) * mode.speed,
+                    radius: Math.random() * mode.maxRadius + 5,
+                    color: mode.colors[Math.floor(Math.random() * mode.colors.length)]
+                });
+            } else if (currentMode === 'stars') {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    speed: Math.random() * mode.speed + 0.1,
+                    radius: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    color: mode.colors[Math.floor(Math.random() * mode.colors.length)]
+                });
             }
         }
-
-        for (const particle of particles) {
-            const orbitX = Math.cos(time + particle.phase) * particle.orbit * 0.012;
-            const orbitY = Math.sin(time + particle.phase) * particle.orbit * 0.012;
-            particle.x += particle.vx + influenceX * (particle.z / CONFIG.depth) + orbitX;
-            particle.y += particle.vy + influenceY * (particle.z / CONFIG.depth) + orbitY;
-            particle.z += particle.vz;
-
-            if (particle.x > width) particle.x = -width;
-            if (particle.x < -width) particle.x = width;
-            if (particle.y > height) particle.y = -height;
-            if (particle.y < -height) particle.y = height;
-            if (particle.z > CONFIG.depth) particle.z = 0;
-            if (particle.z < 0) particle.z = CONFIG.depth;
-
-            const p = project(particle);
-            if (p.x < -60 || p.x > width + 60 || p.y < -60 || p.y > height + 60) continue;
-
-            const pulse = 0.82 + 0.28 * Math.sin(time * 8 + particle.phase);
-            const coreRadius = particle.radius * p.scale * pulse;
-            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, coreRadius * 5.2);
-            glow.addColorStop(0, `rgba(${particle.color.join(",")}, ${0.32 * p.scale})`);
-            glow.addColorStop(1, `rgba(${particle.color.join(",")}, 0)`);
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, coreRadius * 5.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = `rgba(${particle.color.join(",")}, ${0.55 + 0.45 * p.scale})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, Math.max(0.45, coreRadius), 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        requestAnimationFrame(drawFrame);
     }
 
-    window.addEventListener("mousemove", (event) => {
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-    });
-    window.addEventListener("resize", () => {
-        resize();
-        createParticles();
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        
+        // Draw background gradient based on theme
+        const isDark = document.body.classList.contains('dark');
+        const gradient = ctx.createLinearGradient(0, 0, width, height);
+        if (isDark) {
+            gradient.addColorStop(0, '#0f172a');
+            gradient.addColorStop(1, '#1e1b4b');
+        } else {
+            gradient.addColorStop(0, '#f8faff');
+            gradient.addColorStop(1, '#e0e7ff');
+        }
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        if (currentMode === 'nodes') {
+            drawNodes();
+        } else if (currentMode === 'bubbles') {
+            drawBubbles();
+        } else if (currentMode === 'stars') {
+            drawStars();
+        }
+
+        animationId = requestAnimationFrame(draw);
+    }
+
+    function drawNodes() {
+        const mode = CONFIG.nodes;
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+                const p2 = particles[j];
+                const dx = p.x - p2.x;
+                const dy = p.y - p2.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < mode.linkDist) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = p.color;
+                    ctx.globalAlpha = 1 - (dist / mode.linkDist);
+                    ctx.lineWidth = 0.5;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+            }
+        }
+    }
+
+    function drawBubbles() {
+        for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < -p.radius) p.x = width + p.radius;
+            if (p.x > width + p.radius) p.x = -p.radius;
+            if (p.y < -p.radius) p.y = height + p.radius;
+            if (p.y > height + p.radius) p.y = -p.radius;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+        }
+    }
+
+    function drawStars() {
+        for (const p of particles) {
+            p.y -= p.speed;
+            if (p.y < 0) {
+                p.y = height;
+                p.x = Math.random() * width;
+            }
+
+            p.opacity += (Math.random() - 0.5) * 0.1;
+            if (p.opacity < 0) p.opacity = 0;
+            if (p.opacity > 1) p.opacity = 1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.opacity;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    window.addEventListener('resize', resize);
+    
+    // Listen for custom event to change animation
+    window.addEventListener('change-bg', (e) => {
+        currentMode = e.detail.mode;
+        localStorage.setItem('bg-mode', currentMode);
+        initParticles();
     });
 
-    resize();
-    createParticles();
-    requestAnimationFrame(drawFrame);
+    // Global Theme Toggle
+    window.toggleMode = function() {
+        document.body.classList.toggle("dark");
+        const mode = document.body.classList.contains("dark") ? "dark" : "light";
+        localStorage.setItem("ui-mode", mode);
+        updateThemeUI(mode);
+    };
+
+    window.updateThemeUI = function(mode) {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        if (mode === "dark") {
+            btn.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
+        } else {
+            btn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark Mode';
+        }
+    };
+
+    // Apply saved theme and bg mode on load
+    (function init() {
+        const savedTheme = localStorage.getItem('ui-mode') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark');
+        }
+        updateThemeUI(savedTheme);
+        
+        resize();
+        draw();
+    })();
 })();
